@@ -30,5 +30,5 @@ for v in "$@"; do
     VIRTUAL_ENV=$venv uv pip install -q "$src"
   fi
   echo "$v $rev" > "$venv/VARIANT"
-  echo "$v -> $venv ($("$venv/bin/python" -c 'import pints; print(pints.__version__)'))"
+  echo "$v -> $venv ($("$venv/bin/python" -I -c 'import pints; print(pints.__version__)'))"
 done

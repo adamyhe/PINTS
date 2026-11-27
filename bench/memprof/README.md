@@ -54,6 +54,8 @@ Every output stays byte-identical.
   (`_concat_unit_frames`), and the results list is dropped as soon as it has been consumed.
 * `_indexed_call` calls `_release_free_heap` after every pool task.
 * `peaks_single_strand` clears the per-chromosome frames once they have been concatenated into a strand's table.
+* `peak_calling` stops holding the last strand's candidate table once the pool has it. Without this, it stayed
+  alive through pairing, QC and the GTF. An independent review flagged it; it predates these changes.
 
 Measured on samples (`tests/unit/test_memory_fixes.py` checks the outputs are identical):
 
@@ -61,6 +63,10 @@ Measured on samples (`tests/unit/test_memory_fixes.py` checks the outputs are id
 |---|---|---|
 | `sort_lines`, 2M shuffled real GTF records, memory above the input | 1.67 GB | 0.20 GB |
 | `peak_bed_to_gtf` + index, 1M real rows, memory above the input | 1.36 GB | 0.62 GB |
+
+Tests: the differential suite (`tests/diff`, against frozen `pints_ref`, bitwise) and `tests/unit` pass on
+`pr/24-memory`: 446 passed. The exceptions are four `test_adjust_pvalues` cases that also fail on `main` with
+statsmodels 0.14.x. The suite needs numpy < 2.3, because `pints_ref` calls the 2-D `np.cross` that numpy 2.5 removed.
 
 ## Running
 
@@ -72,6 +78,8 @@ bash bench/memprof/submit.sh 1.2.31 1.3.0 pr/24-memory    # 6 Slurm tasks per va
 * Tasks: {K562 PRO-seq G1, K562 PRO-seq G7, K562 PRO-cap} × {`--debug`, default}, 16 threads.
 * Results: `bench/memprof/results/<variant>/<lib>.<cfg>.mem.{json,tsv}` (peaks and timeline), plus the md5 of
   the peak files.
+* A git-ref variant's `pints.__version__` comes from `git describe` of this repository, e.g. `1.1.110`. The exact
+  commit is in `bench_work/memprof/venv-<variant>/VARIANT`, and every job log prints it.
 * Settings go in `bench_work/memprof/site.env`: `MEMPROF_SBATCH_ARGS` (cluster, account) and `MEMPROF_DATA`
   (directory with `<lib>.pl.bw` / `<lib>.mn.bw`, from pydreg-pints-bench `scripts/00_fetch_all.sh`).
 * 1.2.x calls bedtools through pybedtools. The job puts `$BEDTOOLS_BIN` on `PATH` (default
