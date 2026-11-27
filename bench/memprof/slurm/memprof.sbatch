@@ -19,7 +19,7 @@ LIBS=(K562_PROseq_G1 K562_PROseq_G7 K562_PROcap); EXPS=(PROseq PROseq PROcap); C
 i=$((SLURM_ARRAY_TASK_ID - 1)); LIB=${LIBS[$((i / 2))]}; EXP=${EXPS[$((i / 2))]}; CFG=${CFGS[$((i % 2))]}
 DEBUG=$([[ $CFG == debug ]] && echo --debug || true)
 OUT="$MEMPROF_KIT/results/$NAME"; mkdir -p "$OUT"
-echo "variant=$(cat "$VENV/VARIANT") pints=$("$VENV/bin/python" -I -c 'import pints; print(pints.__version__)') lib=$LIB cfg=$CFG host=$(hostname) cpus=$(nproc)"
+echo "variant=$(cat "$VENV/VARIANT") pints=$("$VENV/bin/python" -I -c 'import pints; print(pints.__version__)') lib=$LIB cfg=$CFG host=$(hostname) cpus=${SLURM_CPUS_ON_NODE:-?}"
 
 mkdir -p "${MEMPROF_SCRATCH:-/workdir/$USER}"
 SCRATCH=$(mktemp -d "${MEMPROF_SCRATCH:-/workdir/$USER}/pints-memprof.XXXXXX")
