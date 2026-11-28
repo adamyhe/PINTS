@@ -29,6 +29,7 @@ for v in "$@"; do
       "$rev" "$(git -C "$REPO" rev-parse "$v")" > "$src/pints/_version.py"
     VIRTUAL_ENV=$venv uv pip install -q "$src"
   fi
+  VIRTUAL_ENV=$venv uv pip install -q matplotlib   # --debug saves diagnostic plots (1.3.0 refuses to start without it)
   echo "$v $rev" > "$venv/VARIANT"
   echo "$v -> $venv ($("$venv/bin/python" -I -c 'import pints; print(pints.__version__)'))"
 done

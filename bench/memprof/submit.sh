@@ -6,6 +6,8 @@
 # Site settings come from $MEMPROF_WORK/site.env (not tracked), e.g.
 #   MEMPROF_SBATCH_ARGS="--clusters=mycluster --account=myaccount"
 #   MEMPROF_DATA=/path/to/bigwigs      # <LIB>.pl.bw / <LIB>.mn.bw (the pydreg-pints-bench data/libs directory)
+# Extra sbatch options for one submission go in MEMPROF_EXTRA, e.g. MEMPROF_EXTRA="--array=3-4 --nodelist=node1".
+# MEMPROF_TAG=x writes results to results/<variant>.x instead of results/<variant>.
 set -euo pipefail
 KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(git -C "$KIT" rev-parse --show-toplevel)
@@ -17,7 +19,7 @@ mkdir -p "$MEMPROF_WORK/logs"
 for v in "$@"; do
   [ -d "$MEMPROF_WORK/venv-$(echo "$v" | tr '/' '_')" ] || { echo "no venv for $v: run bench/memprof/setup.sh $v" >&2; exit 1; }
   # shellcheck disable=SC2086
-  id=$(sbatch --parsable ${MEMPROF_SBATCH_ARGS:-} --export=ALL,VARIANT="$v" \
+  id=$(sbatch --parsable ${MEMPROF_SBATCH_ARGS:-} ${MEMPROF_EXTRA:-} --export=ALL,VARIANT="$v" \
        --output="$MEMPROF_WORK/logs/%x.%A_%a.out" "$KIT/slurm/memprof.sbatch")
   echo "$v -> job $id"
 done

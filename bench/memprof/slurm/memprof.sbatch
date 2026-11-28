@@ -18,8 +18,9 @@ unset PYTHONPATH
 LIBS=(K562_PROseq_G1 K562_PROseq_G7 K562_PROcap); EXPS=(PROseq PROseq PROcap); CFGS=(debug default)
 i=$((SLURM_ARRAY_TASK_ID - 1)); LIB=${LIBS[$((i / 2))]}; EXP=${EXPS[$((i / 2))]}; CFG=${CFGS[$((i % 2))]}
 DEBUG=$([[ $CFG == debug ]] && echo --debug || true)
-OUT="$MEMPROF_KIT/results/$NAME"; mkdir -p "$OUT"
+OUT="$MEMPROF_KIT/results/$NAME${MEMPROF_TAG:+.$MEMPROF_TAG}"; mkdir -p "$OUT"
 echo "variant=$(cat "$VENV/VARIANT") pints=$("$VENV/bin/python" -I -c 'import pints; print(pints.__version__)') lib=$LIB cfg=$CFG host=$(hostname) cpus=${SLURM_CPUS_ON_NODE:-?}"
+echo "cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//') flags=$(grep -m1 -o 'avx512f' /proc/cpuinfo || echo no-avx512)"
 
 mkdir -p "${MEMPROF_SCRATCH:-/workdir/$USER}"
 SCRATCH=$(mktemp -d "${MEMPROF_SCRATCH:-/workdir/$USER}/pints-memprof.XXXXXX")
@@ -32,3 +33,5 @@ mkdir -p "$SCRATCH/out"; cd "$SCRATCH"
     --chromosome-start-with chr -f chrM _ EBV $DEBUG --dont-check-updates
 # checksums of the peak calls, to confirm variants that should agree do
 ( cd out && md5sum *_peaks.bed ) > "$OUT/$LIB.$CFG.md5"
+# keep the calls themselves (outside the repository), so variants that disagree can be compared
+KEEP="$MEMPROF_WORK/peaks/$NAME${MEMPROF_TAG:+.$MEMPROF_TAG}/$LIB.$CFG.$SLURM_ARRAY_JOB_ID"; mkdir -p "$KEEP"; cp out/*_peaks.bed "$KEEP/"
