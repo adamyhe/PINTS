@@ -21,6 +21,7 @@ DEBUG=$([[ $CFG == debug ]] && echo --debug || true)
 OUT="$MEMPROF_KIT/results/$NAME${MEMPROF_TAG:+.$MEMPROF_TAG}"; mkdir -p "$OUT"
 echo "variant=$(cat "$VENV/VARIANT") pints=$("$VENV/bin/python" -I -c 'import pints; print(pints.__version__)') lib=$LIB cfg=$CFG host=$(hostname) cpus=${SLURM_CPUS_ON_NODE:-?}"
 echo "cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//') flags=$(grep -m1 -o 'avx512f' /proc/cpuinfo || echo no-avx512)"
+"$VENV/bin/python" -I -c "from numpy._core._multiarray_umath import __cpu_features__ as f; print('numpy simd: X86_V3=%s X86_V4=%s AVX512_ICL=%s' % (f['X86_V3'], f['X86_V4'], f['AVX512_ICL']), 'NPY_DISABLE_CPU_FEATURES=${NPY_DISABLE_CPU_FEATURES:-}')" || true
 
 mkdir -p "${MEMPROF_SCRATCH:-/workdir/$USER}"
 SCRATCH=$(mktemp -d "${MEMPROF_SCRATCH:-/workdir/$USER}/pints-memprof.XXXXXX")
