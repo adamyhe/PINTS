@@ -1,0 +1,29 @@
+{
+ "cmd": [
+  "$BENCH_WORK/memprof/venv-e59d578+fast/bin/pints_caller",
+  "--bw-pl",
+  "$BENCH_WORK/prsets/data/raw/ENCFF114JYO.bigWig",
+  "--bw-mn",
+  "$BENCH_WORK/prsets/data/raw/ENCFF547RPM.bigWig",
+  "--save-to",
+  "out",
+  "--file-prefix",
+  "bench",
+  "--thread",
+  "16",
+  "--dont-check-updates",
+  "--fast-math"
+ ],
+ "exit_code": 0,
+ "wall_s": 15.8,
+ "peak_pss_gb": 1.443,
+ "peak_rss_sum_gb": 3.622,
+ "peak_rss_max_gb": 0.682,
+ "peak_nproc": 17,
+ "t_peak_nproc": 2.4,
+ "t_peak_pss_gb": 14.8,
+ "t_peak_rss_sum_gb": 14.8,
+ "t_peak_rss_max_gb": 11.6,
+ "cgroup_memory_peak_gb": 1.734,
+ "cgroup": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_4151310/step_batch/user/task_0"
+}

@@ -1,0 +1,29 @@
+{
+ "cmd": [
+  "$BENCH_WORK/memprof/venv-e59d578+fast/bin/pints_caller",
+  "--bw-pl",
+  "$BENCH_WORK/prsets/data/proc/H5_bw_nochr_caco2r2_ENCFF790ZZN.bw",
+  "--bw-mn",
+  "$BENCH_WORK/prsets/data/proc/H5_bw_nochr_caco2r2_ENCFF174MJP.bw",
+  "--save-to",
+  "out",
+  "--file-prefix",
+  "bench",
+  "--thread",
+  "16",
+  "--dont-check-updates",
+  "--fast-math"
+ ],
+ "exit_code": 0,
+ "wall_s": 35.4,
+ "peak_pss_gb": 2.149,
+ "peak_rss_sum_gb": 4.85,
+ "peak_rss_max_gb": 1.225,
+ "peak_nproc": 17,
+ "t_peak_nproc": 2.5,
+ "t_peak_pss_gb": 26.5,
+ "t_peak_rss_sum_gb": 26.5,
+ "t_peak_rss_max_gb": 24.4,
+ "cgroup_memory_peak_gb": 2.912,
+ "cgroup": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_4151365/step_batch/user/task_0"
+}
