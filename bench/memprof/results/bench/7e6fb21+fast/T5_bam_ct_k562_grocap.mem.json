@@ -1,0 +1,31 @@
+{
+ "cmd": [
+  "$BENCH_WORK/memprof/venv-7e6fb21+fast/bin/pints_caller",
+  "--bam-file",
+  "$BENCH_WORK/prsets/data/proc/T5_bam_ct_k562_grocap_ENCFF112MXH.bam",
+  "--exp-type",
+  "GROcap",
+  "--ct-bam",
+  "$BENCH_WORK/prsets/data/proc/T5_bam_ct_k562_grocap_ENCFF627RSV.bam",
+  "--save-to",
+  "out",
+  "--file-prefix",
+  "bench",
+  "--thread",
+  "16",
+  "--dont-check-updates",
+  "--fast-math"
+ ],
+ "exit_code": 0,
+ "wall_s": 79.7,
+ "peak_pss_gb": 1.014,
+ "peak_rss_sum_gb": 3.395,
+ "peak_rss_max_gb": 0.341,
+ "peak_nproc": 17,
+ "t_peak_nproc": 55.3,
+ "t_peak_pss_gb": 76.6,
+ "t_peak_rss_sum_gb": 56.5,
+ "t_peak_rss_max_gb": 73.3,
+ "cgroup_memory_peak_gb": 1.086,
+ "cgroup": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_4157947/step_batch/user/task_0"
+}
