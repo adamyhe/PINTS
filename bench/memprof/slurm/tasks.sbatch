@@ -1,7 +1,7 @@
 #!/bin/bash -l
 # One line of a task list (bench/memprof/make_tasks.py) per array task, with one PINTS variant: peak memory
 # (PSS over the process tree, memprof.py), wall time, md5 of the peak files, and the peak files themselves.
-#   VARIANT=<setup.sh variant> TASKS=<tasks.tsv> [EXTRA_ARGS="--fast-math"] [MEMPROF_TAG=x]
+#   VARIANT=<setup.sh variant> TASKS=<tasks.tsv> [EXTRA_ARGS="--fast-math"] [MEMPROF_TAG=x] [MEMPROF_ARGS=...]
 #   sbatch --array=1-<n> ... bench/memprof/slurm/tasks.sbatch     (submit.sh-style env: MEMPROF_WORK, MEMPROF_KIT)
 #SBATCH --partition=regular,long7,long30
 #SBATCH --nodes=1
@@ -25,7 +25,8 @@ mkdir -p "${MEMPROF_SCRATCH:-/workdir/$USER}"
 SCRATCH=$(mktemp -d "${MEMPROF_SCRATCH:-/workdir/$USER}/pints-bench.XXXXXX")
 trap 'rm -rf "$SCRATCH"' EXIT
 cd "$SCRATCH"; mkdir out
-"$VENV/bin/python" "$MEMPROF_KIT/memprof.py" "$OUT/$LABEL" -- \
+read -r -a MPARGS <<< "${MEMPROF_ARGS:-}"   # e.g. MEMPROF_ARGS="--per-process --interval 0.5"
+"$VENV/bin/python" "$MEMPROF_KIT/memprof.py" "$OUT/$LABEL" "${MPARGS[@]}" -- \
     "$VENV/bin/pints_caller" "${ARGS[@]}" --save-to out --file-prefix bench --thread 16 --dont-check-updates "${EXTRA[@]}"
 ( cd out && md5sum *_peaks.bed ) > "$OUT/$LABEL.md5"
 KEEP="$MEMPROF_WORK/peaks/bench/$NAME/$LABEL"; mkdir -p "$KEEP"; cp out/*_peaks.bed "$KEEP/"
