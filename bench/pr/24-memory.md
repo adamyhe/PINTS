@@ -1,6 +1,6 @@
 ## Memory on deep 3′ run-on libraries: window-test results as frames, the --debug GTF written in sort order
 
-Based on `main` (1.3.0). Three commits change code (`e8c17f4`, `b85dbd2`, `cee4d02`); `3883ba7` adds tests.
+Based on `main` (1.3.0). Four commits change code (`e8c17f4`, `b85dbd2`, `cee4d02`, `29667f0`); `3883ba7` adds tests.
 
 **The output is byte-identical to `main`.** Peak files, `--debug` CSVs, the GTF and its index are unchanged. Only
 how intermediate results are held, and when they are freed, changes.
@@ -44,6 +44,9 @@ against the PINTS log. In 1.3.0 the memory goes to three places:
   of tuples. Each unit's chunks are joined with `_concat_unit_frames`, which leaves out empty chunks the way
   `_concat_result_frames` does, so dtypes are unchanged. The results list is dropped as soon as it is consumed.
 - `_indexed_call` calls `_release_free_heap` after every pool task.
+- The filtering, BED-writing, indexing and pairing tasks, submitted with `apply_async` / `starmap_async`, go
+  through `_released_call`, which calls `_release_free_heap` before and after each task (`29667f0`). Without it,
+  each G1 worker kept 0.7–0.8 GB after filtering, about 8 GB across 16 workers, through pairing.
 - `peaks_single_strand` releases the per-chromosome frames once they are joined into the strand's table, and
   `peak_calling` stops holding the last strand's candidate table once the pool has it. Without the latter, the
   table stayed alive through pairing, QC and the GTF.
@@ -83,6 +86,11 @@ Testing.
   `cee4d02` removes took 1.45 GB there, since a fresh process reuses the table's freed memory. In the full runs it
   matters more on G1 (37.6 → 27.4 GB) and not on G7 (13.2 → 14.2 GB); a likely reason, not verified, is that the
   6.6 GB of G1 line strings could not reuse the fragmented heap at the end of a long run.
+- `29667f0` (heap release around the filtering and pairing tasks) was measured separately, with numba, in two
+  pairs of G1 runs started together on one node, default options: the peak went from 27.1 and 26.2 GB to 21.4
+  and 21.2 GB (memory-limit peaks 31.0/32.4 → 23.6/24.7 GB), and the workers' median PSS in the last minute
+  from 0.72–0.79 to 0.32 GB. Same run time (35.6 → 35.0 min) and peak files. The end-phase peak varies from
+  run to run: four earlier runs of `cee4d02` peaked at 22.2–24.8 GB.
 - Measured on samples of real G1 rows, memory above the input:
 
   | Step | `main` | this PR |
