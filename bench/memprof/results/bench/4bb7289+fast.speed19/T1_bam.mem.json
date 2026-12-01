@@ -1,0 +1,28 @@
+{
+ "cmd": [
+  "$BENCH_WORK/memprof/venv-4bb7289+fast/bin/pints_caller",
+  "--bam-file",
+  "$BENCH_WORK/prsets/impl/ref/tests/datasets/chr22.bam",
+  "--exp-type",
+  "GROcap",
+  "--save-to",
+  "out",
+  "--file-prefix",
+  "bench",
+  "--thread",
+  "16",
+  "--dont-check-updates"
+ ],
+ "exit_code": 0,
+ "wall_s": 4.2,
+ "peak_pss_gb": 0.334,
+ "peak_rss_sum_gb": 2.247,
+ "peak_rss_max_gb": 0.186,
+ "peak_nproc": 17,
+ "t_peak_nproc": 2.1,
+ "t_peak_pss_gb": 3.2,
+ "t_peak_rss_sum_gb": 3.2,
+ "t_peak_rss_max_gb": 3.2,
+ "cgroup_memory_peak_gb": 0.449,
+ "cgroup": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_4162781/step_batch/user/task_0"
+}

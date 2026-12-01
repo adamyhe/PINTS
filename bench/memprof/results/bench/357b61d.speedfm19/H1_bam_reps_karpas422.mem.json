@@ -1,0 +1,31 @@
+{
+ "cmd": [
+  "$BENCH_WORK/memprof/venv-357b61d/bin/pints_caller",
+  "--bam-file",
+  "$BENCH_WORK/prsets/data/raw/ENCFF738OWS.bam",
+  "$BENCH_WORK/prsets/data/raw/ENCFF963TFY.bam",
+  "--exp-type",
+  "R1_5",
+  "--reverse-complement",
+  "--save-to",
+  "out",
+  "--file-prefix",
+  "bench",
+  "--thread",
+  "16",
+  "--dont-check-updates",
+  "--fast-math"
+ ],
+ "exit_code": 0,
+ "wall_s": 34.0,
+ "peak_pss_gb": 2.197,
+ "peak_rss_sum_gb": 4.546,
+ "peak_rss_max_gb": 1.08,
+ "peak_nproc": 17,
+ "t_peak_nproc": 7.2,
+ "t_peak_pss_gb": 29.8,
+ "t_peak_rss_sum_gb": 29.8,
+ "t_peak_rss_max_gb": 27.5,
+ "cgroup_memory_peak_gb": 3.203,
+ "cgroup": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_4162728/step_batch/user/task_0"
+}

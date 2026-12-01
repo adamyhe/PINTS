@@ -1,0 +1,28 @@
+{
+ "cmd": [
+  "$BENCH_WORK/memprof/venv-4bb7289+fast/bin/pints_caller",
+  "--bw-pl",
+  "$BENCH_WORK/prsets/data/raw/ENCFF257XGW.bigWig",
+  "--bw-mn",
+  "$BENCH_WORK/prsets/data/raw/ENCFF212GIQ.bigWig",
+  "--save-to",
+  "out",
+  "--file-prefix",
+  "bench",
+  "--thread",
+  "16",
+  "--dont-check-updates"
+ ],
+ "exit_code": 0,
+ "wall_s": 62.8,
+ "peak_pss_gb": 2.189,
+ "peak_rss_sum_gb": 4.576,
+ "peak_rss_max_gb": 1.207,
+ "peak_nproc": 17,
+ "t_peak_nproc": 2.3,
+ "t_peak_pss_gb": 52.9,
+ "t_peak_rss_sum_gb": 52.9,
+ "t_peak_rss_max_gb": 50.7,
+ "cgroup_memory_peak_gb": 2.72,
+ "cgroup": "/sys/fs/cgroup/system.slice/slurmstepd.scope/job_4162780/step_batch/user/task_0"
+}
