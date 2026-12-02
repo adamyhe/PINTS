@@ -72,7 +72,7 @@ against the PINTS log. In 1.3.0 the memory goes to three places:
 
 Peak PSS over the process tree, 16 threads, `--chromosome-start-with chr -f chrM _ EBV`, bigWig input. Without
 numba (no `[fast]` extra), so `ZIP.fit` runs its fallback loop: run times are longer than with `pyPINTS[fast]`
-(1.3.0 on G1, default options: 37.7 min with numba in a separate run), and peak memory is about the same. All runs
+(1.3.0 on G1, default options: 38.2 min with numba in a separate run), and peak memory is about the same. All runs
 are on AMD EPYC 9554 nodes, because unidirectional peaks can differ between CPU types (see Testing): `main` on one
 node, this PR on another (`4bb7289` for the default column, `d7ed2cc` for `--debug`; they differ only in the GTF
 writer), and 1.2.31's G1 and G7 runs on that second node too. The peak files of all `main` and PR runs are
@@ -117,9 +117,10 @@ byte-identical. `main` and the PR ran on different days and nodes, so their time
   | `peak_bed_to_gtf` + index, 1M rows | 1.36 GB | 0.62 GB at `3883ba7` |
   | `index_bed_file` alone, 2M rows (Python allocations) | 0.74 GB at `3883ba7` | 0 |
 
-The kit is [`bench/memprof`](https://github.com/adamyhe/PINTS/tree/bench/memprof/bench/memprof) on the fork's
-`bench/memprof` branch: one virtual environment per variant, six Slurm tasks each, and the memory timelines in
-`results/`.
+**Raw data:** [`results/PR-memory.md`](https://github.com/adamyhe/PINTS/blob/4745dee0f9f6b949939b1550aee609860bc9e7c6/bench/memprof/results/PR-memory.md) gives the results folder behind each number above
+(every run's command, peak, wall time, memory timeline and peak-file checksums). The kit is
+[`bench/memprof`](https://github.com/adamyhe/PINTS/tree/4745dee0f9f6b949939b1550aee609860bc9e7c6/bench/memprof) on the fork's `bench/memprof` branch: one virtual environment per variant, six Slurm tasks
+each.
 
 ### Testing
 
