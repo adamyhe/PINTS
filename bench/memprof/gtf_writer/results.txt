@@ -1,0 +1,29 @@
+# peak_bed_to_gtf alone on K562 PRO-seq G7's full table (measure.py), one run each, 1 thread
+# Each block's first line names the PINTS source; the commit it was at is in brackets.
+
+[3883ba7]
+src-pr_24-memory: 12164697 rows, input 12.55 GB, 381 s
+   format         peak  3.17 GB above input
+   index          peak  1.45 GB above input
+
+[cee4d02]
+src-cee4d02: 12164697 rows, input 12.40 GB, 426 s
+   format         peak  3.26 GB above input
+   sort order     peak  1.96 GB above input
+   format+write   peak  1.81 GB above input
+   index          peak  1.54 GB above input
+
+[4bb7289]
+wt-fix: 12164697 rows, input 12.39 GB, 461 s
+   format         peak  0.55 GB above input
+   sort order     peak  0.69 GB above input
+   format+write   peak  0.73 GB above input
+   index          peak  0.25 GB above input
+identical GTF and index to cee4d02
+
+[d7ed2cc]
+wt-fix: 12164697 rows, input 12.38 GB, 152 s
+   format         peak  0.57 GB above input
+   sort order     peak  0.68 GB above input
+   format+write   peak  0.83 GB above input
+identical GTF and index to 4bb7289
