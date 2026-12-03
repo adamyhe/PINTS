@@ -1,9 +1,10 @@
 ## Faster ZIP fits: the exact EM iteration in one compiled call, opt-in `--fast-math`, numba required
 
-Stacked on #24 (`pr/24-memory`, at `d7ed2cc`); review only the last 10 commits (`git log pr/24-memory..exp/speed`).
+Stacked on #24 (`pr/24-memory`, at `d7ed2cc`); review only the last 11 commits (`git log pr/24-memory..exp/speed`).
 Three parts, which can be reviewed and merged separately in this order:
 
-1. `906502f`: the exact ZIP fit made faster, **bit-identical**.
+1. `906502f`: the exact ZIP fit made faster, **bit-identical**. The last commit, `82f8e51`, fixes its
+   `_unique_counts` for `uint64` windows on NumPy before 2.1 (see Testing).
 2. Eight commits (`92bc3ef` … `50433d4`): the opt-in `--fast-math` option, as proposed in
    [B10](https://github.com/adamyhe/PINTS/blob/bench/external/bench/pr/07-gate2.md), taken from B10's branch
    rebased onto `main` (`e59d578`).
@@ -54,7 +55,9 @@ NumPy code. That loop is most of a deep run's CPU time.
   `exp` and `log`, the only operations whose results depend on the implementation, and the next E-step's
   `exp(-lamb)` is taken in the same `np.exp` call.
 - `np.unique(window, return_counts=True)` becomes a `bincount` for non-negative integer windows
-  (`_unique_counts`): same values, counts and dtypes. Other windows still use `np.unique`.
+  (`_unique_counts`): same values, counts and dtypes. Other windows still use `np.unique`, and so, since
+  `82f8e51`, do `uint64` windows (`np.bincount` rejects them before NumPy 2.1) and windows with a count of 2^20
+  or more (the `bincount` would allocate one slot per value up to the largest).
 
 On real background windows, `ZIP.fit` is 1.73× faster on K562 PRO-seq G7 (chr22) and 1.47× on the chr22 PRO-cap
 test data; all 60,000 fits are bit-identical to the previous code.
@@ -108,20 +111,38 @@ Against the default run of this PR, on the 21 libraries above:
   B10, the differences come from peaks with tied p-values paired differently.
 - The `--fast-math` peak files equal those of B10's branch rebased onto `main` (`e59d578`), on all 21.
 
-B10's drift budget (19 datasets × 3 configurations, p and padj within 1e-6, flips only near the cutoff, Jaccard at
-least 0.999) passed on 57 of 57 runs, on an earlier base with the same kernel code.
+B10's drift budget (19 datasets × 3 configurations: default, `--sensitive`, `--disable-small`; p and padj within
+1e-6, flips only near the cutoff, Jaccard at least 0.999), rerun on this PR (`e637e94`, numba, 16 threads, one
+EPYC 9554 node, each dataset and configuration without and with `--fast-math` on the same node), with B10's
+`compare_pair` check unchanged: **57 of 57 pass**, as on B10's branch.
+- candidate coordinates identical in all 57; p within 1.6e-11 and padj within 4.2e-7 relative (the largest: H4
+  liver, `--sensitive`); no significance flips;
+- Jaccard index at least 0.99949 for bidirectional and 0.99947 for divergent peaks (both sets identical in 29 of
+  57), 1.0 for unidirectional peaks in all 57;
+- wall time over the 57: 35.8 min exact, 17.6 min with `--fast-math`.
+
+These runs predate `82f8e51`, which only sends more windows to `np.unique`; both paths return the same values,
+counts and dtypes (tested), so the outputs are unchanged.
+[Per-run results](https://github.com/adamyhe/PINTS/tree/fdd0c46c78cd4e6784187b7f876ae54775e41ff5/bench/memprof/results/drift/e637e94)
+and the job script ([`slurm/drift.sbatch`](https://github.com/adamyhe/PINTS/blob/fdd0c46c78cd4e6784187b7f876ae54775e41ff5/bench/memprof/slurm/drift.sbatch)).
 
 ### Testing
 
 - `tests/unit/test_fit_iteration.py` (new, 5 test functions): the sums against `_masked_sum` at every boundary of
   the summation tree (below 8, the 8-wide unrolled leaves, the pairwise split, the 8192-element blocks) and at
-  zero densities from 0 to 1; `_unique_counts` against `np.unique` for every integer dtype, and its fallbacks;
+  zero densities from 0 to 1; `_unique_counts` against `np.unique` for every integer dtype, and its fallbacks (including `uint64` and
+  counts of 2^20 or more);
   whole fits, as float bits, against the previous loop on 400 windows and on edge cases (no zero count, one value,
   `max_iter` and `stop_diff` limits).
 - `tests/unit/test_fast_math.py` (from B10, 10 test functions).
-- At `e637e94`, with numpy 2.2.6 and numba 0.68.1: `tests/unit` and the engine, extra, filtering-write, pairing
-  and serial-steps differential tests, 417 passed. The 4 failures are the `test_adjust_pvalues` cases that also
-  fail on `main` with statsmodels 0.14.x.
+- `tests/unit` and the engine, extra, filtering-write, pairing and serial-steps differential tests:
+  - at `e637e94`, NumPy 2.2.6, numba 0.68.1: 417 passed;
+  - at `82f8e51`, the oldest supported numba versions: Python 3.9.25, NumPy 2.0.2, numba 0.60.0 (the last numba
+    for Python 3.9), 423 passed; Python 3.10.20, NumPy 1.23.5, numba 0.56.4 (the `numba>=0.56` bound), 419 passed.
+    Before `82f8e51`, the `uint64` case of `_unique_counts` failed on both;
+  - the 4 failures in each run with statsmodels 0.15.0 are `test_adjust_pvalues` cases that also fail on `main`
+    (statsmodels 0.15 no longer raises on empty input), fixed by
+    [hyulab/PINTS#37](https://github.com/hyulab/PINTS/pull/37), which also makes the whole suite pass on NumPy 2.5.
 - The 21 libraries above: without `--fast-math`, byte-identical peak files to #24 and to `main`.
 - numba path, chr22: the same output on NumPy 2.2.6 and 2.5.5.
 

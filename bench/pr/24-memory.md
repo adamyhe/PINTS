@@ -141,9 +141,11 @@ each.
   - chunk frames joined against the frame of the whole list, with numpy and Python scalars and the early-return
     rows mixed in.
 - At `d7ed2cc`, `tests/unit` and the engine, extra, filtering-write, pairing and serial-steps differential tests:
-  341 passed, 13 failed, the same 13 as at `4bb7289`. Four are `test_adjust_pvalues` cases that also fail on `main`
-  with statsmodels 0.14.x. Nine are differential tests: the frozen `pints_ref` calls the 2-D `np.cross` that numpy
-  2.5 removed; all nine pass with numpy 2.2.6.
+  341 passed, 13 failed, the same 13 as at `4bb7289`, all of them test-harness failures that also occur on `main`
+  and that [hyulab/PINTS#37](https://github.com/hyulab/PINTS/pull/37) fixes. Four are `test_adjust_pvalues` cases
+  that compare with statsmodels, which since 0.15 no longer raises on empty input. Nine are differential tests: the
+  frozen `pints_ref` calls the 2-D `np.cross` that NumPy 2.5 removed, and with NumPy 2.3 or later the numba fit no
+  longer matches `pints_ref`'s NumPy loop bit for bit; all nine pass with NumPy 2.2.6.
 - chr22 test data, 4 threads, with and without `--debug`: the peak files, `--debug` CSVs, GTF and its index are
   byte-identical to `3883ba7`'s, and at `d7ed2cc` to `4bb7289`'s. The GTF has 104 tied starts.
 - 1M and 2M real G1 rows, and G7's full table (12.2M rows), through `peak_bed_to_gtf`: byte-identical GTF and

@@ -56,6 +56,7 @@ Peak PSS per task (GB), the "Peak memory" line:
 | G1 peaks of identical code in #24: 20.6–28.0 GB | see [`PR-memory.md`](PR-memory.md) |
 | Default output byte-identical to #24 and `main` | the `.md5` files of `bench/4bb7289+fast.speed19`, `bench/357b61d.speed19`, [`bench/1.3.0+fast`](bench/1.3.0+fast), [`bench/cee4d02+fast`](bench/cee4d02+fast), task for task |
 | `--fast-math` output equal to `e59d578`'s | the `.md5` files of `bench/357b61d.speedfm19`, [`bench/e59d578+fast`](bench/e59d578+fast), [`bench/e59d578+fast.r2`](bench/e59d578+fast.r2), [`bench/7e6fb21+fast`](bench/7e6fb21+fast) |
+| B10's drift budget on `e637e94`: 57 of 57 pass; p within 1.6e-11, padj within 4.2e-7, Jaccard at least 0.99947, no flips; 35.8 against 17.6 min | [`drift/e637e94`](drift/e637e94): one JSON per dataset and configuration (`compare_pair`'s result, wall times, peak-file md5s); job script [`../slurm/drift.sbatch`](../slurm/drift.sbatch) |
 
 The drift figures (padj within 1.3e-11, Jaccard at least 0.99992) were computed on the peak files of
 `357b61d.speed19` and `357b61d.speedfm19`, which are not committed (only their checksums are).
