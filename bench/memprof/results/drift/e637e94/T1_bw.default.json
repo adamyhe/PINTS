@@ -1,0 +1,41 @@
+{
+ "n_candidates": 58338,
+ "coords_identical": true,
+ "pval_max_rel": 3.452911802649031e-12,
+ "padj_max_rel": 3.4529118026490305e-12,
+ "n_significant": 2000,
+ "n_flips": 0,
+ "flips_near_cutoff": true,
+ "flip_fraction": 0.0,
+ "jaccard_bidirectional": 1.0,
+ "jaccard_divergent": 1.0,
+ "jaccard_unidirectional": 1.0,
+ "pass": true,
+ "dataset": "T1_bw",
+ "config": "default",
+ "host": "cbsubscb19.biohpc.cornell.edu",
+ "wall_exact": 3.2,
+ "wall_fast": 3.0,
+ "md5_exact": {
+  "bench_1_bidirectional_peaks.bed": "5016dc5b360b5eb76f8cb67123422b10",
+  "bench_1_divergent_peaks.bed": "a818646f4a9534b96cb9b65e7165a2d2",
+  "bench_1_sig_mn_bidirectional_peaks.bed": "f87b233d6152ac22d53dc2448f4d68f4",
+  "bench_1_sig_mn_divergent_peaks.bed": "c6a224bf8eb24a3739d6452fa5fef24b",
+  "bench_1_sig_mn_singletons_peaks.bed": "18e4c41263c47345627ed6ac0426fbf1",
+  "bench_1_sig_pl_bidirectional_peaks.bed": "a2ffdcf918bf9e02d0de2fbc7d46c5ad",
+  "bench_1_sig_pl_divergent_peaks.bed": "43c0b9c6ecf8ccfa693536e6b393436b",
+  "bench_1_sig_pl_singletons_peaks.bed": "0da009434daeb4e158638b610ebb3e53",
+  "bench_1_unidirectional_peaks.bed": "9f940c7c6d32ff14414c3c191827cffa"
+ },
+ "md5_fast": {
+  "bench_1_bidirectional_peaks.bed": "5016dc5b360b5eb76f8cb67123422b10",
+  "bench_1_divergent_peaks.bed": "a818646f4a9534b96cb9b65e7165a2d2",
+  "bench_1_sig_mn_bidirectional_peaks.bed": "3ec38037a7366df6ed5ab08297be1eb0",
+  "bench_1_sig_mn_divergent_peaks.bed": "2c1dccdecb64019db25095af70d99d14",
+  "bench_1_sig_mn_singletons_peaks.bed": "aeeac10594423e79ddd99db4077de239",
+  "bench_1_sig_pl_bidirectional_peaks.bed": "8e46b53158a21cdd275f35bbdfa6393f",
+  "bench_1_sig_pl_divergent_peaks.bed": "7127dac696806d4b516f7962ebe5b02c",
+  "bench_1_sig_pl_singletons_peaks.bed": "0713e8ecaa99daa4395c24b5fbb07e10",
+  "bench_1_unidirectional_peaks.bed": "712d54d20a44f81230ea868d583e9e11"
+ }
+}
