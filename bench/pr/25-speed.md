@@ -1,6 +1,9 @@
 ## Faster ZIP fits: the exact EM iteration in one compiled call, opt-in `--fast-math`, numba required
 
-Stacked on #24 (`pr/24-memory`, at `d7ed2cc`); review only the last 11 commits (`git log pr/24-memory..exp/speed`).
+Stacked on #38 (`pr/24-memory`, at `d7ed2cc`); review only the last 11 commits (`git log pr/24-memory..exp/speed`).
+It is opened against `main` alongside #38, so until #38 merges this diff also shows #38's 8 commits. If #38 is
+merged with a merge commit, as #35 and #36 were, the diff drops to these 11 commits without a rebase; a squash or
+rebase merge would need `exp/speed` rebased first.
 Three parts, which can be reviewed and merged separately in this order:
 
 1. `906502f`: the exact ZIP fit made faster, **bit-identical**. The last commit, `82f8e51`, fixes its
@@ -10,8 +13,8 @@ Three parts, which can be reviewed and merged separately in this order:
    rebased onto `main` (`e59d578`).
 3. `e637e94`: numba becomes a requirement; the `[fast]` extra is removed.
 
-**Without `--fast-math` (the default), the output is byte-identical to #24 and to `main`.** On 21 libraries,
-the peak files match those of `main` (1.3.0 with numba) and of #24 byte for byte. With `--fast-math`, p-values and
+**Without `--fast-math` (the default), the output is byte-identical to #38 and to `main`.** On 21 libraries,
+the peak files match those of `main` (1.3.0 with numba) and of #38 byte for byte. With `--fast-math`, p-values and
 padj change in the last digits; see Drift.
 
 ### What changes for users
@@ -22,7 +25,7 @@ padj change in the last digits; see Drift.
   (3.6 s). If numba cannot be imported, PINTS falls back to the NumPy code, as now.
 - `pip install 'pyPINTS[fast]'` keeps working: pip and uv only warn that the extra does not exist, and numba is
   installed anyway. `[plots]` (matplotlib, for `--debug`) is unchanged.
-- **The default run is faster, with the same output:** 1.30× over 21 libraries against #24 with numba, 1.21× on
+- **The default run is faster, with the same output:** 1.30× over 21 libraries against #38 with numba, 1.21× on
   G1 and 1.60× on G7 (see Timing).
 - **A new option, `--fast-math`, off by default,** makes the run about 2× faster again (2.09× over the same 21
   libraries; 2.16× on G1, 2.79× on G7), at the cost of byte-identical output.
@@ -40,7 +43,7 @@ NumPy code. That loop is most of a deep run's CPU time.
   the kernel, where it is used and where it is not, and its drift budget.
 - **numba as a requirement.** Without numba, `ZIP.fit` runs its NumPy fallback. Its output changes with the NumPy
   version (chr22, one machine: different p-values on NumPy 2.2.6 and 2.5.5) and with NumPy's CPU-specific code
-  (the unidirectional peaks on AVX2 and AVX-512 nodes, see #24's Testing). The numba path gave the same output on
+  (the unidirectional peaks on AVX2 and AVX-512 nodes, see #38's Testing). The numba path gave the same output on
   both NumPy versions. With numba optional, an install without the extra got both the slower path and the less
   stable output.
 
@@ -85,7 +88,7 @@ numba, two tasks of each variant at a time on one AMD EPYC 9554 node (cbsubscb19
 ran at the same time, and how much they overlapped changed through the run, so the ratios are indicative. Wall
 time, summed per group:
 
-| | #24 (`4bb7289`) | this PR, default | this PR, `--fast-math` |
+| | #38 (`4bb7289`) | this PR, default | this PR, `--fast-math` |
 |---|---|---|---|
 | G1 | 35.7 min | 29.6 min (1.21×) | 13.7 min (2.61×) |
 | G7 | 14.7 min | 9.2 min (1.60×) | 3.3 min (4.47×) |
@@ -98,7 +101,7 @@ time, summed per group:
   libraries, same evening): with the option, the final background fit, which most of the window tests' time goes
   to, uses the kernel instead of `_fit_fast`.
 - Peak memory: G1's peak went from 19.6 to 23.0 GB (24.9 GB with `--fast-math`), within the run-to-run range of
-  G1's peaks in #24 (20.6–28.0 GB for identical code). The other libraries' peaks moved by −0.8 to +0.3 GB.
+  G1's peaks in #38 (20.6–28.0 GB for identical code). The other libraries' peaks moved by −0.8 to +0.3 GB.
 
 **Raw data:** [`results/PR-speed.md`](https://github.com/adamyhe/PINTS/blob/f3d8b67b199e375a7a6bdd3701fa08d62feae7b7/bench/memprof/results/PR-speed.md) gives the results folder behind each number above,
 and every task's peak and time.
@@ -143,7 +146,7 @@ and the job script ([`slurm/drift.sbatch`](https://github.com/adamyhe/PINTS/blob
   - the 4 failures in each run with statsmodels 0.15.0 are `test_adjust_pvalues` cases that also fail on `main`
     (statsmodels 0.15 no longer raises on empty input), fixed by
     [hyulab/PINTS#37](https://github.com/hyulab/PINTS/pull/37), which also makes the whole suite pass on NumPy 2.5.
-- The 21 libraries above: without `--fast-math`, byte-identical peak files to #24 and to `main`.
+- The 21 libraries above: without `--fast-math`, byte-identical peak files to #38 and to `main`.
 - numba path, chr22: the same output on NumPy 2.2.6 and 2.5.5.
 
 ### Risks
@@ -154,3 +157,4 @@ and the job script ([`slurm/drift.sbatch`](https://github.com/adamyhe/PINTS/blob
 - About 650 lines in `stats_engine`, most of them B10's numba code and its certification, to maintain.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+

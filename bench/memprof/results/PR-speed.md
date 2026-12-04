@@ -9,7 +9,7 @@ described in [`PR-memory.md`](PR-memory.md). All runs here use numba and 16 thre
 `python summarize.py speed` prints it from the folders. Three variants, two tasks of each at a time, on one
 AMD EPYC 9554 node (cbsubscb19, 2026-12-01):
 
-| | #24 (`4bb7289`)<br>[`bench/4bb7289+fast.speed19`](bench/4bb7289+fast.speed19) | this PR, default<br>[`bench/357b61d.speed19`](bench/357b61d.speed19) | this PR, `--fast-math`<br>[`bench/357b61d.speedfm19`](bench/357b61d.speedfm19) |
+| | hyulab/PINTS#38 (`4bb7289`)<br>[`bench/4bb7289+fast.speed19`](bench/4bb7289+fast.speed19) | this PR, default<br>[`bench/357b61d.speed19`](bench/357b61d.speed19) | this PR, `--fast-math`<br>[`bench/357b61d.speedfm19`](bench/357b61d.speedfm19) |
 |---|---|---|---|
 | G1 | 35.7 min | 29.6 min (1.21×) | 13.7 min (2.61×) |
 | G7 | 14.7 min | 9.2 min (1.60×) | 3.3 min (4.47×) |
@@ -22,7 +22,7 @@ AMD EPYC 9554 node (cbsubscb19, 2026-12-01):
 
 Peak PSS per task (GB), the "Peak memory" line:
 
-| task | #24 (`4bb7289`) | this PR, default | this PR, `--fast-math` |
+| task | hyulab/PINTS#38 (`4bb7289`) | this PR, default | this PR, `--fast-math` |
 |---|---|---|---|
 | H1_bam_reps_karpas422 | 2.1 | 2.1 | 2.2 |
 | H2_bw_caco2 | 1.9 | 2.0 | 2.0 |
@@ -53,8 +53,8 @@ Peak PSS per task (GB), the "Peak memory" line:
 | 1.3.0 on G1: 38 min with numba, against 61 min without | [`bench/1.3.0+fast`](bench/1.3.0+fast) `K562_PROseq_G1` (38.2 min); [`1.3.0.n20`](1.3.0.n20) `K562_PROseq_G1.default` (61.0 min) |
 | `906502f` alone, 1.41× over 21 (2026-11-28) | [`bench/cee4d02+fast`](bench/cee4d02+fast) (66.4 min) against [`bench/205daef+fast`](bench/205daef+fast) (47.0 min; `205daef` makes the same changes as `906502f`, on `cee4d02`) |
 | `906502f` with `--fast-math` against `--fast-math` alone: 47.2 against 47.5 min | [`bench/7e6fb21+fast`](bench/7e6fb21+fast) against [`bench/e59d578+fast.r2`](bench/e59d578+fast.r2) |
-| G1 peaks of identical code in #24: 20.6–28.0 GB | see [`PR-memory.md`](PR-memory.md) |
-| Default output byte-identical to #24 and `main` | the `.md5` files of `bench/4bb7289+fast.speed19`, `bench/357b61d.speed19`, [`bench/1.3.0+fast`](bench/1.3.0+fast), [`bench/cee4d02+fast`](bench/cee4d02+fast), task for task |
+| G1 peaks of identical code in hyulab/PINTS#38: 20.6–28.0 GB | see [`PR-memory.md`](PR-memory.md) |
+| Default output byte-identical to hyulab/PINTS#38 and `main` | the `.md5` files of `bench/4bb7289+fast.speed19`, `bench/357b61d.speed19`, [`bench/1.3.0+fast`](bench/1.3.0+fast), [`bench/cee4d02+fast`](bench/cee4d02+fast), task for task |
 | `--fast-math` output equal to `e59d578`'s | the `.md5` files of `bench/357b61d.speedfm19`, [`bench/e59d578+fast`](bench/e59d578+fast), [`bench/e59d578+fast.r2`](bench/e59d578+fast.r2), [`bench/7e6fb21+fast`](bench/7e6fb21+fast) |
 | B10's drift budget on `e637e94`: 57 of 57 pass; p within 1.6e-11, padj within 4.2e-7, Jaccard at least 0.99947, no flips; 35.8 against 17.6 min | [`drift/e637e94`](drift/e637e94): one JSON per dataset and configuration (`compare_pair`'s result, wall times, peak-file md5s); job script [`../slurm/drift.sbatch`](../slurm/drift.sbatch) |
 
